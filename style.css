@@ -16,12 +16,14 @@
 html {
   scroll-behavior: smooth;
   font-size: 100%;
+  overflow-x: clip;
 }
 
 body {
   font-family: Arial, sans-serif;
   background: var(--white);
   color: var(--dark);
+  overflow-x: clip;
 }
 
 a {
@@ -30,22 +32,38 @@ a {
 }
 
 .hero {
-  width: 100%;
+  width: 100vw;
+  max-width: 100vw;
+  margin-left: calc(50% - 50vw);
+  margin-right: calc(50% - 50vw);
   position: relative;
 }
 
 .hero-media {
   width: 100%;
-  min-height: 42rem;
+  min-height: 31.5rem;
   margin-top: var(--nav-height);
   background:
     linear-gradient(rgba(13, 55, 87, 0.65), rgba(13, 55, 87, 0.45)),
-    url("header.png") center/cover;
+    url("images/header.webp") center 35% / cover;
   color: white;
   position: relative;
   overflow: hidden;
   display: flex;
   align-items: center;
+}
+
+.hero-wave {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: clamp(3.5rem, 10vw, 6rem);
+  pointer-events: none;
+  z-index: 3;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 160' preserveAspectRatio='none'%3E%3Cpath fill='%23ffffff' d='M0,80 C180,20 360,140 540,50 C720,0 900,130 1080,40 C1260,10 1380,90 1440,70 L1440,160 L0,160 Z'/%3E%3C/svg%3E");
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
 }
 
 .navbar {
@@ -55,8 +73,8 @@ a {
   width: 100%;
   height: var(--nav-height);
   min-height: var(--nav-height);
-  padding: 0.4rem clamp(1.5rem, 5%, 3rem);
-  padding-right: clamp(5.5rem, 10vw, 7.5rem);
+  padding: 0 clamp(1.5rem, 5%, 3rem);
+  padding-right: clamp(7rem, 12vw, 9rem);
   display: flex;
   align-items: center;
   gap: 3%;
@@ -64,16 +82,23 @@ a {
   background: var(--white);
   border-radius: 0;
   transition: 0.3s ease;
+  overflow: hidden;
 }
 
 .logo-link {
   flex: 0 0 auto;
+  height: 100%;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  padding: 0.25rem 0;
 }
 
 .logo {
   width: auto;
-  height: calc(var(--nav-height) - 0.75rem);
-  max-width: min(18rem, 45vw);
+  height: 100%;
+  max-height: 100%;
+  max-width: min(12rem, 32vw);
   padding: 0;
   border-radius: 0;
   object-fit: contain;
@@ -107,10 +132,11 @@ a {
   position: fixed;
   top: 0;
   right: 0;
-  z-index: 10000;
-  width: clamp(4.2rem, 7vw, 5.5rem);
-  height: clamp(4.2rem, 7vw, 5.5rem);
-  border-radius: 0 0 50% 50%;
+  z-index: 10001;
+  width: clamp(5rem, 9vw, 6.5rem);
+  height: calc(var(--nav-height) + clamp(1.25rem, 3vw, 1.75rem));
+  padding-top: 0.15rem;
+  border-radius: 0 0 55% 55%;
   background: var(--coral);
   color: white;
   font-weight: 800;
@@ -119,8 +145,9 @@ a {
   align-items: center;
   justify-content: center;
   text-align: center;
-  font-size: clamp(0.65rem, 0.95vw, 0.8rem);
+  font-size: clamp(0.7rem, 1vw, 0.85rem);
   line-height: 1.15;
+  box-shadow: 0 0.35rem 1rem rgba(13, 55, 87, 0.2);
 }
 
 .navbar.scrolled {
@@ -314,35 +341,95 @@ p {
   margin-bottom: 2.5rem;
 }
 
-.gem-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 3%;
+.gem-carousel {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
 }
 
-.gem {
-  background: var(--light);
-  padding-bottom: 1.7rem;
-  border-radius: 0;
+.gem-track {
+  display: flex;
+  gap: 1.25rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  padding: 0.5rem 0 1.5rem;
+  flex: 1;
+  scrollbar-width: thin;
+  scrollbar-color: var(--coral) var(--light);
+}
+
+.gem-track::-webkit-scrollbar {
+  height: 6px;
+}
+
+.gem-track::-webkit-scrollbar-thumb {
+  background: var(--coral);
+  border-radius: 3px;
+}
+
+.gem-card {
+  flex: 0 0 min(85vw, 22rem);
+  scroll-snap-align: start;
+  position: relative;
+  aspect-ratio: 3 / 4;
+  border-radius: 0.75rem;
   overflow: hidden;
 }
 
 .gem-image {
   width: 100%;
-  min-height: 14rem;
+  height: 100%;
   object-fit: cover;
   display: block;
-  background: var(--light);
 }
 
-.gem h3 {
+.gem-overlay {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 3rem 1.2rem 1.2rem;
+  background: linear-gradient(transparent, rgba(9, 35, 51, 0.88));
+  color: white;
+}
+
+.gem-overlay h3 {
+  font-size: clamp(1.2rem, 2vw, 1.5rem);
+  margin-bottom: 0.4rem;
+  font-weight: 800;
+}
+
+.gem-overlay p {
+  margin: 0;
+  font-size: clamp(0.85rem, 1.2vw, 0.95rem);
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.95);
+}
+
+.gem-nav {
+  flex-shrink: 0;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 2px solid var(--blue);
+  background: var(--white);
   color: var(--blue);
-  font-size: clamp(1.3rem, 2vw, 1.6rem);
-  margin: 1.4rem 8% 0.5rem;
+  border-radius: 50%;
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s ease, color 0.2s ease;
 }
 
-.gem p {
-  margin: 0 8%;
+.gem-nav:hover {
+  background: var(--coral);
+  border-color: var(--coral);
+  color: white;
 }
 
 .routes {
@@ -410,31 +497,97 @@ footer {
   background: var(--blue);
   color: white;
   display: grid;
-  grid-template-columns: 1.3fr 2fr 2fr 2fr;
-  gap: 3%;
+  grid-template-columns: auto 1fr auto;
+  gap: clamp(2rem, 5%, 4rem);
+  align-items: center;
   padding: clamp(2.5rem, 4%, 4rem) clamp(1.5rem, 6%, 5rem);
 }
 
-.footer-logo {
-  width: clamp(9rem, 16vw, 14rem);
-  background: white;
-  padding: 0.8rem;
-  border-radius: 1.4rem;
+.footer-logo-col {
+  display: flex;
+  align-items: center;
 }
 
-footer h4 {
+.footer-logo {
+  width: clamp(6.75rem, 12vw, 10.5rem);
+  background: white;
+  padding: 0.6rem;
+  border-radius: 1rem;
+  display: block;
+}
+
+.footer-info {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  align-items: flex-start;
+}
+
+.footer-info .footer-block h4 {
+  margin-bottom: 0.4rem;
+}
+
+.footer-info .footer-block p {
+  margin-bottom: 0;
+  font-size: 0.95rem;
+  opacity: 0.9;
+}
+
+.footer-block h4,
+.footer-info h4 {
   color: var(--coral);
   margin-bottom: 0.8rem;
 }
 
+.footer-block p {
+  margin-bottom: 0;
+}
+
+.footer-block a:hover {
+  color: var(--coral);
+}
+
+.social-links {
+  list-style: none;
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+
+.social-links a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.social-links a:hover {
+  background: var(--coral);
+  transform: translateY(-2px);
+}
+
+.social-links svg {
+  width: 1.35rem;
+  height: 1.35rem;
+  fill: white;
+}
+
 @media (max-width: 900px) {
   .hero-media {
-    min-height: 36rem;
+    min-height: 27rem;
   }
 
   .navbar {
-    padding: 0.35rem 5%;
-    padding-right: 5rem;
+    padding: 0 5%;
+    padding-right: 6.5rem;
+  }
+
+  .logo {
+    max-width: min(10rem, 45vw);
   }
 
   .nav-links {
@@ -478,7 +631,14 @@ footer h4 {
     min-height: 20rem;
   }
 
-  .gem-grid,
+  .gem-nav {
+    display: none;
+  }
+
+  .gem-carousel {
+    gap: 0;
+  }
+
   .event-grid {
     grid-template-columns: 1fr;
     gap: 1.5rem;
@@ -491,7 +651,16 @@ footer h4 {
 
   footer {
     grid-template-columns: 1fr;
-    gap: 1.5rem;
+    gap: 2rem;
+    align-items: start;
+  }
+
+  .footer-logo-col {
+    justify-content: flex-start;
+  }
+
+  .footer-social {
+    margin-top: 0.5rem;
   }
 }
 
@@ -529,5 +698,10 @@ footer h4 {
 
   .route-list button {
     width: 100%;
+  }
+
+  .info-btn {
+    width: clamp(4.5rem, 14vw, 5.5rem);
+    height: calc(var(--nav-height) + clamp(1rem, 3vw, 1.5rem));
   }
 }
